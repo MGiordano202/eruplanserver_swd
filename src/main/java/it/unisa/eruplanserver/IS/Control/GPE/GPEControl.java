@@ -1,6 +1,8 @@
 package it.unisa.eruplanserver.IS.Control.GPE;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import it.unisa.eruplanserver.IS.Entity.GPE.ZonaPericolo;
 import it.unisa.eruplanserver.IS.Entity.GPE.ZonaSicura;
 import it.unisa.eruplanserver.IS.Exception.GPE.GPEException;
@@ -10,7 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,22 +21,23 @@ import java.io.IOException;
 
 @RestController
 @RequestMapping("/gestorePiani")
+@RequiredArgsConstructor
 public class GPEControl {
 
-    @Autowired
-    private GPEService gpeService;
+    private final GPEService gpeService;
 
     private static final Logger logger = LoggerFactory.getLogger(GPEControl.class);
 
-    // ObjectMapper è thread-safe: una sola istanza per tutte le richieste
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    // ObjectMapper è thread-safe: una sola istanza per tutte le richieste.
+    // Impostazioni di Jackson 2, come il resto dell'applicazione (spring.jackson.use-jackson2-defaults)
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builderWithJackson2Defaults().build();
 
     /**
      * Gestisce la richiesta di generazione di un piano di evacuazione.
      */
     @PostMapping("/genera")
     public void generaPiano(@RequestBody String body, HttpServletRequest request, HttpServletResponse response) throws IOException {
-        logger.info("POST /gestorePiani/genera called - body: {} - sessionId: {}", body, (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
+        logger.info("POST /gestorePiani/genera called - body length: {} - sessionId: {}", body.length(), (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
         JSONParser parser = new JSONParser();
         try {
             // Verifica sessione operatore (GUW)
@@ -60,8 +63,9 @@ public class GPEControl {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Errore nel parsing del JSON.");
         } catch (GPEException e) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | JacksonException e) {
             // Zone presenti ma con una struttura che non corrisponde a ZonaPericolo/ZonaSicura
+            // (Jackson 3 segnala l'errore di conversione con JacksonException)
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Formato delle zone non valido.");
         } catch (Exception e) {
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Errore generico del server.");

@@ -9,7 +9,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.5</version>
+        <version>4.1.3</version>
         <relativePath/>
     </parent>
 
@@ -22,6 +22,15 @@
         <java.version>21</java.version>
         <!-- JUnit 6: allinea tutti i moduli JUnit (jupiter + platform) tramite il junit-bom gestito da Spring Boot -->
         <junit-jupiter.version>6.1.3</junit-jupiter.version>
+        <!-- Mockito più recente di quello gestito da Spring Boot (5.23) -->
+        <mockito.version>5.24.0</mockito.version>
+        <!-- Versioni più recenti di quelle gestite da Spring Boot 4.1.3 (Jackson 3.1.8, JAXB 4.0.9):
+             correggono vulnerabilità High segnalate da Snyk. Da togliere quando Spring Boot le adotta -->
+        <jackson-bom.version>3.1.10</jackson-bom.version>
+        <glassfish-jaxb.version>4.0.10</glassfish-jaxb.version>
+        <!-- Netty (via firebase-admin) 4.2.20 -> 4.2.22: corregge CVE-2026-147420 (request smuggling)
+             e CVE-2026-147426 (complessità algoritmica). Da togliere quando Spring Boot adotta la 4.2.22 -->
+        <netty.version>4.2.22.Final</netty.version>
         <!-- Argomenti JVM aggiuntivi per i test: vuoto di default, i plugin (es. JaCoCo) possono valorizzarlo -->
         <argLine></argLine>
         <!-- SonarQube Cloud (lab 8): progetto e organizzazione creati su sonarcloud.io -->
@@ -30,6 +39,18 @@
         <sonar.projectKey>MGiordano202_eruplanserver_swd</sonar.projectKey>
         <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Guava arriva da firebase-admin 9.12.0 (33.6.0-jre, vulnerabilità High segnalata da Snyk):
+                 Spring Boot non la gestisce, quindi la versione corretta si fissa qui -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>33.7.2-jre</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
 
@@ -40,13 +61,7 @@
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.jgrapht</groupId>
-            <artifactId>jgrapht-core</artifactId>
-            <version>1.5.2</version>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
         <dependency>
@@ -61,20 +76,9 @@
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-thymeleaf</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>
             <scope>runtime</scope>
             <optional>true</optional>
-        </dependency>
-
-        <dependency>
-            <groupId>com.drewnoakes</groupId>
-            <artifactId>metadata-extractor</artifactId>
-            <version>2.19.0</version>
         </dependency>
 
         <dependency>
@@ -86,7 +90,6 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.18.30</version>
             <scope>provided</scope>
         </dependency>
 
@@ -97,19 +100,20 @@
         </dependency>
 
         <dependency>
-            <groupId>org.webjars</groupId>
-            <artifactId>jquery</artifactId>
-            <version>3.7.1</version>
-        </dependency>
-
-        <dependency>
-            <groupId>nz.net.ultraq.thymeleaf</groupId>
-            <artifactId>thymeleaf-layout-dialect</artifactId>
-        </dependency>
-
-        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Spring Boot 4: le slice di test (@WebMvcTest, @DataJpaTest) sono in moduli separati -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
             <scope>test</scope>
         </dependency>
 
@@ -120,80 +124,57 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- FIX PER JAVA 23: Aggiornamento forzato Mockito e Byte Buddy -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Versioni di Mockito (proprietà mockito.version) e Byte Buddy gestite tramite Spring Boot -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
-            <version>5.24.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-junit-jupiter</artifactId>
-            <version>5.24.0</version>
             <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>net.bytebuddy</groupId>
-            <artifactId>byte-buddy</artifactId>
-            <version>1.17.7</version>
-            <!-- no test scope: Hibernate needs byte-buddy at runtime -->
-
-        </dependency>
-        <dependency>
-            <groupId>net.bytebuddy</groupId>
-            <artifactId>byte-buddy-agent</artifactId>
-            <version>1.17.7</version>
-            <scope>test</scope>
-        </dependency>
-        <!-- FINE FIX -->
-
-
-        <dependency>
-            <groupId>net.sourceforge.nekohtml</groupId>
-            <artifactId>nekohtml</artifactId>
-            <version>1.9.22</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.modelmapper</groupId>
-            <artifactId>modelmapper</artifactId>
-            <version>3.2.0</version>
         </dependency>
 
         <dependency>
             <groupId>com.googlecode.json-simple</groupId>
             <artifactId>json-simple</artifactId>
             <version>1.1.1</version>
+            <!-- json-simple dichiara JUnit 4.10 come dipendenza di compilazione: non serve a runtime -->
+            <exclusions>
+                <exclusion>
+                    <groupId>junit</groupId>
+                    <artifactId>junit</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
             <groupId>com.microsoft.sqlserver</groupId>
             <artifactId>mssql-jdbc</artifactId>
-            <version>12.6.5.jre11</version>
         </dependency>
 
         <dependency>
             <groupId>com.google.firebase</groupId>
             <artifactId>firebase-admin</artifactId>
-            <version>9.3.0</version>
-        </dependency>
-
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-classic</artifactId>
-            <version>1.4.14</version>
-        </dependency>
-
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-core</artifactId>
-            <version>1.4.14</version>
+            <version>9.12.0</version>
+            <!-- Il progetto usa solo FirebaseApp e FirebaseMessaging: Cloud Storage e Firestore
+                 non servono e portano jackson-databind 2 e conscrypt vulnerabili (Snyk) -->
+            <exclusions>
+                <exclusion>
+                    <groupId>com.google.cloud</groupId>
+                    <artifactId>google-cloud-storage</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.google.cloud</groupId>
+                    <artifactId>google-cloud-firestore</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
     </dependencies>

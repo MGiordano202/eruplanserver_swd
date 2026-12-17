@@ -1,6 +1,6 @@
 package it.unisa.eruplanserver.IS.Entity;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import it.unisa.eruplanserver.IS.Entity.GNF.AggiornaVeicoloRequest;
 import it.unisa.eruplanserver.IS.Entity.GNF.CreazioneNucleoRequest;
 import it.unisa.eruplanserver.IS.Entity.GNF.NucleoFamiliareEntity;
@@ -82,7 +82,7 @@ class ModelliTest {
 
             assertEquals(a, b);
             assertEquals(a.hashCode(), b.hashCode());
-            assertEquals(a, a, "un punto è uguale a se stesso");
+            assertTrue(a.equals(a), "un punto è uguale a se stesso");
         }
 
         @Test
@@ -93,7 +93,7 @@ class ModelliTest {
             assertNotEquals(a, new Punto(40.83, 14.42));
             assertNotEquals(a, new Punto(40.82, 14.43));
             assertNotEquals(a, null);
-            assertNotEquals(a, "40.82,14.42");
+            assertFalse(a.equals("40.82,14.42"), "un oggetto di altro tipo non è uguale a un punto");
         }
 
         @Test

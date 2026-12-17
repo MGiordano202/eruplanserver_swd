@@ -1,30 +1,31 @@
 package it.unisa.eruplanserver.IS.Control.GNF;
 
 import it.unisa.eruplanserver.IS.Entity.GNF.MembroEntity;
+import it.unisa.eruplanserver.IS.Entity.GNF.MembroRequest;
 import it.unisa.eruplanserver.IS.Entity.GNF.NucleoFamiliareEntity;
-import it.unisa.eruplanserver.IS.Entity.GNF.ResidenzaEntity;
+import it.unisa.eruplanserver.IS.Entity.GNF.ResidenzaRequest;
 import it.unisa.eruplanserver.IS.Entity.GNF.CreazioneNucleoRequest;
 import it.unisa.eruplanserver.IS.Entity.GNF.RichiestaAccessoEntity;
 import it.unisa.eruplanserver.IS.Service.GNF.GNFServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import it.unisa.eruplanserver.IS.Entity.GNF.AppoggioEntity;
-import it.unisa.eruplanserver.IS.Entity.GNF.ResidenzaEntity;
+import it.unisa.eruplanserver.IS.Entity.GNF.AppoggioRequest;
 import it.unisa.eruplanserver.IS.Entity.GNF.AggiornaVeicoloRequest;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/gestoreNucleo") // URL Base confermato dal team
+@RequiredArgsConstructor
 public class GNFControl {
 
-    @Autowired
-    private GNFServiceImpl gnfService;
+    private final GNFServiceImpl gnfService;
 
     private static final Logger logger = LoggerFactory.getLogger(GNFControl.class);
 
@@ -54,7 +55,8 @@ public class GNFControl {
     // RF-GNF.01: Invita utente
     @PostMapping("/invita")
     public ResponseEntity<String> invitaUtente(@RequestParam String cfInvitato, HttpServletRequest request) {
-        logger.info("POST /gestoreNucleo/invita called - cfInvitato: {} - sessionId: {}", cfInvitato, (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
+        // cfInvitato non va nei log: è un dato personale fornito dal client (log injection)
+        logger.info("POST /gestoreNucleo/invita called - sessionId: {}", (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
         String cfAdmin = (String) request.getSession().getAttribute("codiceFiscale");
         if (cfAdmin == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login richiesto");
 
@@ -91,13 +93,13 @@ public class GNFControl {
 
     // RF-GNF.03: Aggiungi Membro Manuale
     @PostMapping("/aggiungiMembro")
-    public ResponseEntity<String> aggiungiMembro(@RequestBody MembroEntity membro, HttpServletRequest request) {
-        logger.info("POST /gestoreNucleo/aggiungiMembro called - membro: {} - sessionId: {}", membro, (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
+    public ResponseEntity<String> aggiungiMembro(@RequestBody MembroRequest membro, HttpServletRequest request) {
+        logger.info("POST /gestoreNucleo/aggiungiMembro called - sessionId: {}", (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
         String cfAdmin = (String) request.getSession().getAttribute("codiceFiscale");
         if (cfAdmin == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login richiesto");
 
         try {
-            gnfService.aggiungiMembroManuale(cfAdmin, membro);
+            gnfService.aggiungiMembroManuale(cfAdmin, membro.toEntity());
             return ResponseEntity.ok("Membro aggiunto al nucleo.");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -131,13 +133,13 @@ public class GNFControl {
 
     // RF-GNF.09: Aggiungi Appoggio
     @PostMapping("/appoggi/aggiungi")
-    public ResponseEntity<String> aggiungiAppoggio(@RequestBody AppoggioEntity appoggio, HttpServletRequest request) {
-        logger.info("POST /gestoreNucleo/appoggi/aggiungi called - appoggio: {} - sessionId: {}", appoggio, (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
+    public ResponseEntity<String> aggiungiAppoggio(@RequestBody AppoggioRequest appoggio, HttpServletRequest request) {
+        logger.info("POST /gestoreNucleo/appoggi/aggiungi called - sessionId: {}", (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
         String cfAdmin = (String) request.getSession().getAttribute("codiceFiscale");
         if (cfAdmin == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login richiesto");
 
         try {
-            gnfService.aggiungiAppoggio(cfAdmin, appoggio);
+            gnfService.aggiungiAppoggio(cfAdmin, appoggio.toEntity());
             return ResponseEntity.ok("Appoggio aggiunto con successo.");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -194,7 +196,7 @@ public class GNFControl {
     //RF-GNF.08: Creazione del nucleo familiare
     @PostMapping("/crea")
     public ResponseEntity<?> creaNucleoFamiliare(@RequestBody CreazioneNucleoRequest request, HttpServletRequest httpRequest) {
-        logger.info("POST /gestoreNucleo/crea called - request: {} - sessionId: {}", request, (httpRequest.getSession(false) != null) ? httpRequest.getSession(false).getId() : "no-session");
+        logger.info("POST /gestoreNucleo/crea called - sessionId: {}", (httpRequest.getSession(false) != null) ? httpRequest.getSession(false).getId() : "no-session");
         String cfUtente = (String) httpRequest.getSession().getAttribute("codiceFiscale");
         if(cfUtente==null){
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login richiesto");
@@ -215,13 +217,13 @@ public class GNFControl {
 
     // RF-GNF.23: Modifica residenza del nucleo
     @PostMapping("/residenza/modifica")
-    public ResponseEntity<String> modificaResidenza(@RequestBody ResidenzaEntity residenza, HttpServletRequest request) {
-        logger.info("POST /gestoreNucleo/residenza/modifica called - residenza: {} - sessionId: {}", residenza, (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
+    public ResponseEntity<String> modificaResidenza(@RequestBody ResidenzaRequest residenza, HttpServletRequest request) {
+        logger.info("POST /gestoreNucleo/residenza/modifica called - sessionId: {}", (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
         String cfAdmin = (String) request.getSession().getAttribute("codiceFiscale");
         if (cfAdmin == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login richiesto");
 
         try {
-            gnfService.modificaResidenza(cfAdmin, residenza);
+            gnfService.modificaResidenza(cfAdmin, residenza.toEntity());
             return ResponseEntity.ok("Residenza aggiornata con successo.");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());

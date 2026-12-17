@@ -6,7 +6,7 @@ import it.unisa.eruplanserver.IS.Repository.GNF.*;
 import it.unisa.eruplanserver.IS.Repository.GUM.URRepository;
 import it.unisa.eruplanserver.IS.Exception.GNF.ValidationException;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import it.unisa.eruplanserver.IS.Repository.GNF.AppoggioRepository;
 import it.unisa.eruplanserver.IS.Utility.Validator;
@@ -14,19 +14,14 @@ import it.unisa.eruplanserver.IS.Utility.Validator;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class GNFServiceImpl implements GNFService {
-    @Autowired
-    private NucleoFamiliareRepository nucleoRepository;
-    @Autowired
-    private RichiestaAccessoRepository richiestaRepository;
-    @Autowired
-    private URRepository urRepository;
-    @Autowired
-    private MembroRepository membroRepository;
-    @Autowired
-    private AppoggioRepository appoggioRepository;
-    @Autowired
-    private ResidenzaRepository residenzaRepository; // repository per Residenza
+    private final NucleoFamiliareRepository nucleoRepository;
+    private final RichiestaAccessoRepository richiestaRepository;
+    private final URRepository urRepository;
+    private final MembroRepository membroRepository;
+    private final AppoggioRepository appoggioRepository;
+    private final ResidenzaRepository residenzaRepository; // repository per Residenza
 
     // RF-GNF.01: Invita una persona
     public void invitaUtente(String cfAdmin, String cfInvitato) throws Exception {
