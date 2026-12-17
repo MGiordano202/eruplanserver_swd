@@ -154,6 +154,23 @@ class GNFControlTest {
         }
 
         @Test
+        @DisplayName("POST /aggiungiMembro: id e nucleo inviati dal client vengono ignorati")
+        void aggiungiMembroIgnoraIdENucleo() throws Exception {
+            String body = """
+                    {"id":7,"nome":"Anna","cognome":"Rossi","nucleoFamiliare":{"id":99}}""";
+
+            mvc.perform(post("/gestoreNucleo/aggiungiMembro").session(loggato()).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isOk());
+
+            ArgumentCaptor<MembroEntity> captor = ArgumentCaptor.forClass(MembroEntity.class);
+            verify(gnfService).aggiungiMembroManuale(eq(CF), captor.capture());
+            assertAll(
+                    () -> assertEquals("Anna", captor.getValue().getNome()),
+                    () -> assertNull(captor.getValue().getId()),
+                    () -> assertNull(captor.getValue().getNucleoFamiliare()));
+        }
+
+        @Test
         @DisplayName("POST /aggiungiMembro: dati rifiutati → 400 con il messaggio")
         void aggiungiMembroRifiutato() throws Exception {
             doThrow(new Exception("Nome troppo corto")).when(gnfService).aggiungiMembroManuale(eq(CF), any());
@@ -183,6 +200,22 @@ class GNFControlTest {
     class Appoggi {
 
         @Test
+        @DisplayName("POST /appoggi/aggiungi: l'id di un appoggio esistente inviato dal client viene ignorato")
+        void aggiungiIgnoraId() throws Exception {
+            String body = "{\"id\":3,\"viaPiazza\":\"Via Sarti\",\"civico\":\"675\",\"nucleoFamiliare\":{\"id\":99}}";
+
+            mvc.perform(post("/gestoreNucleo/appoggi/aggiungi").session(loggato()).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isOk());
+
+            ArgumentCaptor<AppoggioEntity> captor = ArgumentCaptor.forClass(AppoggioEntity.class);
+            verify(gnfService).aggiungiAppoggio(eq(CF), captor.capture());
+            assertAll(
+                    () -> assertEquals("Via Sarti", captor.getValue().getViaPiazza()),
+                    () -> assertNull(captor.getValue().getId()),
+                    () -> assertNull(captor.getValue().getNucleoFamiliare()));
+        }
+
+        @Test
         @DisplayName("POST /appoggi/aggiungi: 200, oppure 400 con il messaggio del service")
         void aggiungi() throws Exception {
             String body = "{\"viaPiazza\":\"Via Sarti\",\"civico\":\"675\",\"cap\":\"67489\",\"comune\":\"Pompei\","
@@ -190,6 +223,17 @@ class GNFControlTest {
             mvc.perform(post("/gestoreNucleo/appoggi/aggiungi").session(loggato()).contentType(MediaType.APPLICATION_JSON).content(body))
                     .andExpect(status().isOk())
                     .andExpect(content().string("Appoggio aggiunto con successo."));
+
+            ArgumentCaptor<AppoggioEntity> captor = ArgumentCaptor.forClass(AppoggioEntity.class);
+            verify(gnfService).aggiungiAppoggio(eq(CF), captor.capture());
+            assertAll(
+                    () -> assertEquals("Via Sarti", captor.getValue().getViaPiazza()),
+                    () -> assertEquals("675", captor.getValue().getCivico()),
+                    () -> assertEquals("67489", captor.getValue().getCap()),
+                    () -> assertEquals("Pompei", captor.getValue().getComune()),
+                    () -> assertEquals("Napoli", captor.getValue().getProvincia()),
+                    () -> assertEquals("Campania", captor.getValue().getRegione()),
+                    () -> assertEquals("Italia", captor.getValue().getPaese()));
 
             doThrow(new Exception("Dati indirizzo non validi.")).when(gnfService).aggiungiAppoggio(eq(CF), any());
             mvc.perform(post("/gestoreNucleo/appoggi/aggiungi").session(loggato()).contentType(MediaType.APPLICATION_JSON).content(body))
@@ -332,6 +376,18 @@ class GNFControlTest {
             mvc.perform(post("/gestoreNucleo/residenza/modifica").session(loggato()).contentType(MediaType.APPLICATION_JSON).content(body))
                     .andExpect(status().isOk())
                     .andExpect(content().string("Residenza aggiornata con successo."));
+
+            ArgumentCaptor<ResidenzaEntity> captor = ArgumentCaptor.forClass(ResidenzaEntity.class);
+            verify(gnfService).modificaResidenza(eq(CF), captor.capture());
+            assertAll(
+                    () -> assertEquals("Via Toledo", captor.getValue().getViaPiazza()),
+                    () -> assertEquals("5", captor.getValue().getCivico()),
+                    () -> assertEquals("Napoli", captor.getValue().getComune()),
+                    () -> assertEquals("80134", captor.getValue().getCap()),
+                    () -> assertEquals("Napoli", captor.getValue().getProvincia()),
+                    () -> assertEquals("Campania", captor.getValue().getRegione()),
+                    () -> assertEquals("Italia", captor.getValue().getPaese()),
+                    () -> assertNull(captor.getValue().getId()));
 
             doThrow(new Exception("Dati residenza non validi.")).when(gnfService).modificaResidenza(eq(CF), any());
             mvc.perform(post("/gestoreNucleo/residenza/modifica").session(loggato()).contentType(MediaType.APPLICATION_JSON).content(body))
