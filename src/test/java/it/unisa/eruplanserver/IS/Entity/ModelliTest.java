@@ -1,6 +1,6 @@
 package it.unisa.eruplanserver.IS.Entity;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import it.unisa.eruplanserver.IS.Entity.GNF.AggiornaVeicoloRequest;
 import it.unisa.eruplanserver.IS.Entity.GNF.CreazioneNucleoRequest;
 import it.unisa.eruplanserver.IS.Entity.GNF.NucleoFamiliareEntity;

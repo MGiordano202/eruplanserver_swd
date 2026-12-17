@@ -1,7 +1,9 @@
 package it.unisa.eruplanserver.IS.Utility; // O il tuo package
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+// Jackson 3 (Spring Boot 4): package tools.jackson, eccezioni non controllate (JacksonException)
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import it.unisa.eruplanserver.IS.Entity.GPE.ZonaPericolo;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
@@ -9,14 +11,15 @@ import jakarta.persistence.Converter;
 @Converter
 public class ZonaPericoloConverter implements AttributeConverter<ZonaPericolo, String> {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    // Impostazioni di Jackson 2: il JSON salvato nel database mantiene lo stesso formato
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
 
     @Override
     public String convertToDatabaseColumn(ZonaPericolo attribute) {
         if (attribute == null) return null;
         try {
             return objectMapper.writeValueAsString(attribute);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException("Errore serializzazione JSON ZonaPericolo", e);
         }
     }
@@ -26,7 +29,7 @@ public class ZonaPericoloConverter implements AttributeConverter<ZonaPericolo, S
         if (dbData == null || dbData.isEmpty()) return null;
         try {
             return objectMapper.readValue(dbData, ZonaPericolo.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException("Errore deserializzazione JSON ZonaPericolo", e);
         }
     }

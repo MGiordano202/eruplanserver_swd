@@ -1,6 +1,8 @@
 package it.unisa.eruplanserver.IS.Control.GPE;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import it.unisa.eruplanserver.IS.Entity.GPE.ZonaPericolo;
 import it.unisa.eruplanserver.IS.Entity.GPE.ZonaSicura;
 import it.unisa.eruplanserver.IS.Exception.GPE.GPEException;
@@ -26,8 +28,9 @@ public class GPEControl {
 
     private static final Logger logger = LoggerFactory.getLogger(GPEControl.class);
 
-    // ObjectMapper è thread-safe: una sola istanza per tutte le richieste
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    // ObjectMapper è thread-safe: una sola istanza per tutte le richieste.
+    // Impostazioni di Jackson 2, come il resto dell'applicazione (spring.jackson.use-jackson2-defaults)
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builderWithJackson2Defaults().build();
 
     /**
      * Gestisce la richiesta di generazione di un piano di evacuazione.
@@ -60,8 +63,9 @@ public class GPEControl {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Errore nel parsing del JSON.");
         } catch (GPEException e) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | JacksonException e) {
             // Zone presenti ma con una struttura che non corrisponde a ZonaPericolo/ZonaSicura
+            // (Jackson 3 segnala l'errore di conversione con JacksonException)
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Formato delle zone non valido.");
         } catch (Exception e) {
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Errore generico del server.");

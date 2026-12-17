@@ -9,7 +9,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.5</version>
+        <version>4.1.3</version>
         <relativePath/>
     </parent>
 
@@ -22,6 +22,8 @@
         <java.version>21</java.version>
         <!-- JUnit 6: allinea tutti i moduli JUnit (jupiter + platform) tramite il junit-bom gestito da Spring Boot -->
         <junit-jupiter.version>6.1.3</junit-jupiter.version>
+        <!-- Mockito più recente di quello gestito da Spring Boot (5.23) -->
+        <mockito.version>5.24.0</mockito.version>
         <!-- Argomenti JVM aggiuntivi per i test: vuoto di default, i plugin (es. JaCoCo) possono valorizzarlo -->
         <argLine></argLine>
         <!-- SonarQube Cloud (lab 8): progetto e organizzazione creati su sonarcloud.io -->
@@ -40,7 +42,7 @@
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
         <dependency>
@@ -69,7 +71,6 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.18.30</version>
             <scope>provided</scope>
         </dependency>
 
@@ -85,6 +86,18 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Spring Boot 4: le slice di test (@WebMvcTest, @DataJpaTest) sono in moduli separati -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Database in memoria per i test di persistenza (@DataJpaTest): solo test, versione gestita da Spring Boot -->
         <dependency>
             <groupId>com.h2database</groupId>
@@ -92,38 +105,22 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- FIX PER JAVA 23: Aggiornamento forzato Mockito e Byte Buddy -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Versioni di Mockito (proprietà mockito.version) e Byte Buddy gestite tramite Spring Boot -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
-            <version>5.24.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-junit-jupiter</artifactId>
-            <version>5.24.0</version>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>net.bytebuddy</groupId>
-            <artifactId>byte-buddy</artifactId>
-            <version>1.17.7</version>
-            <!-- no test scope: Hibernate needs byte-buddy at runtime -->
-
-        </dependency>
-        <dependency>
-            <groupId>net.bytebuddy</groupId>
-            <artifactId>byte-buddy-agent</artifactId>
-            <version>1.17.7</version>
-            <scope>test</scope>
-        </dependency>
-        <!-- FINE FIX -->
 
         <dependency>
             <groupId>com.googlecode.json-simple</groupId>
@@ -141,25 +138,12 @@
         <dependency>
             <groupId>com.microsoft.sqlserver</groupId>
             <artifactId>mssql-jdbc</artifactId>
-            <version>12.6.5.jre11</version>
         </dependency>
 
         <dependency>
             <groupId>com.google.firebase</groupId>
             <artifactId>firebase-admin</artifactId>
             <version>9.12.0</version>
-        </dependency>
-
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-classic</artifactId>
-            <version>1.4.14</version>
-        </dependency>
-
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-core</artifactId>
-            <version>1.4.14</version>
         </dependency>
 
     </dependencies>
