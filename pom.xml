@@ -28,6 +28,9 @@
              correggono vulnerabilità High segnalate da Snyk. Da togliere quando Spring Boot le adotta -->
         <jackson-bom.version>3.1.10</jackson-bom.version>
         <glassfish-jaxb.version>4.0.10</glassfish-jaxb.version>
+        <!-- Netty (via firebase-admin) 4.2.20 -> 4.2.22: corregge CVE-2026-147420 (request smuggling)
+             e CVE-2026-147426 (complessità algoritmica). Da togliere quando Spring Boot adotta la 4.2.22 -->
+        <netty.version>4.2.22.Final</netty.version>
         <!-- Argomenti JVM aggiuntivi per i test: vuoto di default, i plugin (es. JaCoCo) possono valorizzarlo -->
         <argLine></argLine>
         <!-- SonarQube Cloud (lab 8): progetto e organizzazione creati su sonarcloud.io -->
