@@ -55,8 +55,8 @@ public class GNFControl {
     // RF-GNF.01: Invita utente
     @PostMapping("/invita")
     public ResponseEntity<String> invitaUtente(@RequestParam String cfInvitato, HttpServletRequest request) {
-        // CR/LF rimossi: un valore del client non deve poter falsificare righe di log
-        logger.info("POST /gestoreNucleo/invita called - cfInvitato: {} - sessionId: {}", cfInvitato.replaceAll("[\r\n]", "_"), (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
+        // cfInvitato non va nei log: è un dato personale fornito dal client (log injection)
+        logger.info("POST /gestoreNucleo/invita called - sessionId: {}", (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
         String cfAdmin = (String) request.getSession().getAttribute("codiceFiscale");
         if (cfAdmin == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login richiesto");
 
