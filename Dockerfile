@@ -14,11 +14,13 @@ RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -q dependency:go-offline
 
 COPY src ./src
-# Tests are executed by the CI pipeline (ci.yml), not during the image build
+# Tests are executed by the CI pipeline (ci.yml), not during the image build.
+# Spring Boot 4 removed the "layertools" jarmode: "tools extract --layers --launcher"
+# produces the same four layer directories, with the launcher, used below.
 RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -q package -DskipTests \
  && cp target/*.jar app.jar \
- && java -Djarmode=layertools -jar app.jar extract --destination extracted
+ && java -Djarmode=tools -jar app.jar extract --layers --launcher --destination extracted
 
 ############################
 # Stage 2 - runtime
