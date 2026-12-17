@@ -6,7 +6,7 @@ Il progetto usa tre workflow GitHub Actions. Questo documento li riassume e desc
 
 | Workflow | Trigger | Cosa fa |
 | :--- | :--- | :--- |
-| `ci.yml` | push e pull request su `main` | `./mvnw -B verify` su `ubuntu-24.04` con JDK 21: compila, esegue i test (unit, web, persistenza su H2) e applica i quality gate JaCoCo ([coverage.md](coverage.md)). Pubblica i report Surefire e JaCoCo come artifact, il check *Maven Test Results* e i dati su Codecov |
+| `ci.yml` | push e pull request su `main` | `./mvnw -B verify` su `ubuntu-24.04` con JDK 21: compila, esegue i test (unit, web, persistenza su H2) e applica i quality gate JaCoCo ([coverage.md](coverage.md)). Pubblica i report Surefire e JaCoCo come artifact, il check *Maven Test Results* e i dati su Codecov e SonarQube Cloud. Dopo i test partono i controlli di sicurezza: CodeQL, alert Dependabot ([security.md](security.md)), GitGuardian e Snyk ([Security_and_Quality.md](Security_and_Quality.md)) |
 | `mutation.yml` | come `ci.yml` + avvio manuale | PITest con quality gate ([mutation.md](mutation.md)); separato perché richiede alcuni minuti |
 | `docker-build.yml` | dopo un run di `CI` riuscito su `main` | build e push dell'immagine su Docker Hub ([Docker.md](Docker.md)) |
 

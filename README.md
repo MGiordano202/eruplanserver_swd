@@ -3,6 +3,7 @@
 [![CI](https://github.com/MGiordano202/eruplanserver_swd/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MGiordano202/eruplanserver_swd/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/MGiordano202/eruplanserver_swd/branch/main/graph/badge.svg)](https://codecov.io/gh/MGiordano202/eruplanserver_swd)
 [![Mutation Testing](https://github.com/MGiordano202/eruplanserver_swd/actions/workflows/mutation.yml/badge.svg?branch=main)](https://github.com/MGiordano202/eruplanserver_swd/actions/workflows/mutation.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=MGiordano202_eruplanserver_swd&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=MGiordano202_eruplanserver_swd)
 
 <p align="center"><img src='https://i.postimg.cc/G3YX9jYR/logo-eruplan.png' alt="Eruplan Logo" height="400"></p>
 
@@ -122,3 +123,6 @@ Microbenchmarks (JMH with the AMBER extension) are built with `./mvnw -Pbenchmar
 
 ## 🔒 Security
 Code security is checked on every pull request to `main` with CodeQL (suite `security-and-quality`), secret scanning with push protection and Dependabot; the CI fails on High or Critical alerts. Configuration, security policy and alert metrics are in [security.md](security.md).
+
+## 🛡️ Secret scanning, vulnerability management and code quality
+The CI also scans each push and pull request for hardcoded secrets with GitGuardian (`ggshield`), checks the Maven dependencies (direct and transitive) with Snyk, failing on High or Critical vulnerabilities, and analyses code quality and coverage with SonarQube Cloud. Integration, findings and quality metrics are in [Security_and_Quality.md](Security_and_Quality.md).

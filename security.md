@@ -29,6 +29,8 @@ In `ci.yml` i controlli di sicurezza partono solo dopo che i test sono passati (
 | `Security - CodeQL` | richiama `codeql-analysis.yml` (workflow riusabile, così CodeQL gira una volta sola) | avvisi CodeQL High/Critical |
 | `Security - Dependabot alerts` | legge gli alert aperti tramite API | alert Dependabot High/Critical aperti |
 
+Con il Lab 8 si aggiungono GitGuardian, Snyk e SonarQube Cloud: vedi [Security_and_Quality.md](Security_and_Quality.md).
+
 Il token automatico `GITHUB_TOKEN` non può leggere gli alert Dependabot: il job usa il secret `DEPENDABOT_ALERTS_TOKEN` (token con permesso *Dependabot alerts: read*). Se il secret manca, il job lo segnala con un warning e il controllo si fa a mano dalla scheda *Security*.
 
 ## Policy di sicurezza
