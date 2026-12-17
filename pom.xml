@@ -144,6 +144,18 @@
             <groupId>com.google.firebase</groupId>
             <artifactId>firebase-admin</artifactId>
             <version>9.12.0</version>
+            <!-- Il progetto usa solo FirebaseApp e FirebaseMessaging: Cloud Storage e Firestore
+                 non servono e portano jackson-databind 2 e conscrypt vulnerabili (Snyk) -->
+            <exclusions>
+                <exclusion>
+                    <groupId>com.google.cloud</groupId>
+                    <artifactId>google-cloud-storage</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.google.cloud</groupId>
+                    <artifactId>google-cloud-firestore</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
     </dependencies>
