@@ -1,55 +1,58 @@
 # Sicurezza e qualità del codice
 
-Questo documento descrive i controlli aggiunti con il Lab 8: GitGuardian (segreti nel codice), Snyk (vulnerabilità delle dipendenze) e SonarQube Cloud (qualità del codice). Completano CodeQL, secret scanning e Dependabot descritti in [security.md](security.md).
+Controlli del Lab 8: GitGuardian (segreti), Snyk (dipendenze vulnerabili) e SonarQube Cloud (qualità). Si aggiungono a CodeQL e Dependabot ([security.md](security.md)).
 
 ## 1. Integrazione degli strumenti
 
-Tutti i controlli sono in `.github/workflows/ci.yml` e partono su push e pull request verso `main`.
+In `ci.yml`, su push e pull request verso `main`:
 
-| Strumento | Dove | Cosa fa | Fallisce se |
-| :--- | :--- | :--- | :--- |
-| GitGuardian (`ggshield`) | job `Security - GitGuardian` | analizza i commit del push o della PR (`fetch-depth: 0`) | trova un segreto |
-| Snyk | job `Security - Snyk` | `snyk test` sull'albero delle dipendenze Maven (dirette e transitive), immagine con JDK 21 | vulnerabilità High o Critical (`--severity-threshold=high`) |
-| SonarQube Cloud | step finale del job `test` | analisi con `sonar-maven-plugin` | — (esito del Quality Gate su sonarcloud.io) |
+| Strumento | Dove | Fallisce se |
+| :--- | :--- | :--- |
+| GitGuardian (`ggshield`) | job `Security - GitGuardian`, analizza i commit del push o della PR | trova un segreto |
+| Snyk | job `Security - Snyk`, `snyk test` sulle dipendenze Maven dirette e transitive | vulnerabilità High o Critical |
+| SonarQube Cloud | step finale del job `test`, `sonar-maven-plugin` | Quality Gate su sonarcloud.io |
 
-Scelte rispetto alla guida del lab:
-
-- **GitGuardian:** il riferimento `GitGuardian/ggshield/action@v1` non esiste più: l'action si trova in `actions/secret` e non ha un tag `v1` mobile. Usiamo `GitGuardian/ggshield/actions/secret@v1.57.0`, con le variabili `GITHUB_PUSH_BEFORE_SHA`, `GITHUB_PULL_BASE_SHA` ecc. che indicano a ggshield quali commit analizzare.
-- **Snyk:** `snyk/actions/maven-3-jdk-21` invece di `maven`, perché il progetto usa Java 21.
-- **SonarQube Cloud:** per un progetto Java lo scanner generico deve ricevere le classi compilate; il plugin Maven le trova da solo. Lo step gira nel job `test` dopo `./mvnw verify` e riusa classi e report JaCoCo (`target/site/jacoco/jacoco.xml`): niente seconda compilazione né seconda esecuzione dei test. `sonar.organization`, `sonar.projectKey` e il percorso del report sono nel `pom.xml`; la versione del plugin è fissata in `pluginManagement`. Il checkout del job `test` usa `fetch-depth: 0`, necessario a Sonar per distinguere il codice nuovo.
-- **Secret mancanti:** come per `DEPENDABOT_ALERTS_TOKEN`, se `GITGUARDIAN_API_KEY`, `SNYK_TOKEN` o `SONARQUBE_TOKEN` non sono configurati il controllo viene saltato con un warning invece di far fallire la CI. I secret si aggiungono in *Settings > Secrets and variables > Actions*; nel repository personale può farlo solo il proprietario.
-- Su SonarQube Cloud va disattivata la *Automatic Analysis*: non può convivere con l'analisi dalla CI.
+- **GitGuardian:** l'action della guida (`ggshield/action@v1`) non esiste più; usiamo `ggshield/actions/secret` v1.57.0.
+- **Snyk:** immagine `maven-3-jdk-21`, come il progetto.
+- **Sonar:** il plugin Maven riusa classi e report JaCoCo di `verify`, senza compilare né testare una seconda volta. Chiavi in `pom.xml`, token nel secret `SONARQUBE_TOKEN`; l'*Automatic Analysis* è disattivata perché non convive con l'analisi da CI.
+- Senza il secret, ogni controllo viene saltato con un warning.
 
 ## 2. Risultati di sicurezza
 
-<!-- DA COMPLETARE dopo il primo run con i secret configurati -->
+Prima analisi: 17 dicembre 2026.
 
-| Strumento | Avvisi trovati | Esito |
-| :--- | :--- | :--- |
-| GitGuardian | _da compilare_ | _da compilare_ |
-| Snyk | _da compilare_ | _da compilare_ |
+**GitGuardian:** nessun segreto nei commit analizzati.
 
-Punti da verificare al primo run:
+**Snyk:** 117 vulnerabilità (29 Critical, 88 High), quasi tutte nelle dipendenze portate da Spring Boot 3.2.5: Tomcat embed (28), Netty, Spring Web/MVC, Jackson, Thymeleaf. Dependabot non le vedeva: segnalava solo le dipendenze fissate a mano. La correzione è l'aggiornamento di Spring Boot (3.5.x, con logback 1.5 e firebase-admin 9.12), la prossima attività; fino ad allora il job Snyk resta rosso.
 
-- **Snyk** analizza anche le dipendenze transitive di Spring Boot 3.2.5 (Tomcat, Spring Web). È probabile che segnali vulnerabilità corrette solo in versioni più recenti, da affrontare con l'aggiornamento di Spring Boot già pianificato in [security.md](security.md) per logback.
-- **GitGuardian** potrebbe segnalare le password di prova scritte nei test (es. `"Password1"`). Se sono falsi positivi, si escludono con un file `.gitguardian.yaml` motivando la scelta qui.
+**SonarQube Cloud:** 23 vulnerabilità e 2 bug, corretti così:
+
+| Rilievo | Correzione |
+| :--- | :--- |
+| Log Injection (5) | `login` e `registra` scrivevano nel log tutto il body, **password in chiaro comprese**: ora solo l'endpoint. Il body del piano diventa la sua lunghezza; il CF invitato è ripulito da CR/LF |
+| Entity JPA come `@RequestBody` (3, Critical) | `MembroRequest`, `AppoggioRequest`, `ResidenzaRequest` senza `id` e nucleo. Prima un `id` nel JSON faceva **sovrascrivere a `save()` l'appoggio di un altro nucleo**; due test web lo verificano |
+| `printStackTrace`/`System.out` (2) | `logger.error` |
+| Action non fissate a uno SHA (10) | SHA completo (tag in commento), aggiornati da Dependabot (`github-actions`) |
+| `checks: write` a livello di workflow | spostato sul job `test` |
+| Codice da fork in `docker-build.yml` | build solo dopo un `push` su `main` di questo repository |
+| Asserzioni nei test (2 bug) | `assertTrue`/`assertFalse` su `equals` |
+| Password hard-coded in `Validator` | falso positivo: è `PASSWORD_REGEX` |
 
 ## 3. Metriche di qualità (SonarQube Cloud)
 
-<!-- DA COMPLETARE con i valori della dashboard sonarcloud.io -->
-
 | Metrica | Prima analisi | Dopo le correzioni |
 | :--- | :--- | :--- |
-| Quality Gate | _da compilare_ | |
-| Bug / Reliability | _da compilare_ | |
-| Vulnerabilità / Security hotspot | _da compilare_ | |
-| Code smell / Maintainability | _da compilare_ | |
-| Copertura | _da compilare_ (JaCoCo: 97,4% linee) | |
-| Duplicazioni | _da compilare_ | |
+| Quality Gate | Red (Security Rating sul nuovo codice) | _prossima analisi_ |
+| Vulnerabilità / Bug | 23 (E) / 2 (D) | 1 falso positivo / 0 attesi |
+| Code smell | 18 (A, ~1,5 h) | 0 attesi |
+| Copertura | 96,4% | 97,0% (JaCoCo) |
+| Duplicazioni / Hotspot | 0,0% / 0 | — |
+
+I 18 code smell erano iniezioni su campo (`@Autowired`): ora campi `final` e costruttore (`@RequiredArgsConstructor`). Dopo le modifiche: 424 test verdi, PIT 95% (681/715).
 
 ## 4. Lezioni apprese
 
-- **Le guide invecchiano come le dipendenze.** L'action GitGuardian indicata dal lab non esiste più: anche gli strumenti di sicurezza vanno fissati a versioni precise e aggiornati.
-- **Strumenti diversi vedono cose diverse.** Dependabot (Lab 7) aveva segnalato solo le dipendenze fissate a mano nel `pom.xml`; Snyk analizza tutto l'albero transitivo. CodeQL e Sonar si sovrappongono sulla sicurezza, ma Sonar aggiunge manutenibilità e duplicazioni.
-- **Riusare la build.** Far girare Sonar dopo `verify` nello stesso job evita di compilare ed eseguire i test due volte e garantisce che la copertura mostrata sia quella della build verificata.
-- **Un controllo senza credenziali non deve rompere la pipeline.** Saltare con un warning quando manca un secret mantiene la CI utilizzabile da fork e collaboratori, ma rende necessario verificare che i secret siano davvero configurati sul repository principale.
+- **I rilievi "Minor" possono nascondere i più gravi:** una Log Injection era in realtà una fuga di password, un "usa un DTO" una sovrascrittura di dati altrui.
+- **Strumenti diversi vedono cose diverse:** Dependabot 9 avvisi, Snyk 117; Sonar trova anche problemi nei workflow.
+- **Le guide invecchiano come le dipendenze:** anche le action vanno fissate e aggiornate.
+- **Riusare la build:** Sonar dopo `verify` mostra la copertura della build verificata, senza costi in più.
