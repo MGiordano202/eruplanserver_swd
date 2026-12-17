@@ -13,7 +13,7 @@ In `ci.yml`, su push e pull request verso `main`:
 | SonarQube Cloud | step finale del job `test`, `sonar-maven-plugin` | Quality Gate su sonarcloud.io |
 
 - **GitGuardian:** l'action della guida (`ggshield/action@v1`) non esiste più; usiamo `ggshield/actions/secret` v1.57.0.
-- **Snyk:** immagine `maven-3-jdk-21`, come il progetto.
+- **Snyk:** immagine `maven-3-jdk-21`, come il progetto. Il repository è importato anche nella dashboard di Snyk; il suo check sulle PR è disattivato perché ripeteva il job con soglia più bassa (anche Medium).
 - **Sonar:** il plugin Maven riusa classi e report JaCoCo di `verify`, senza compilare né testare una seconda volta. Chiavi in `pom.xml`, token nel secret `SONARQUBE_TOKEN`; l'*Automatic Analysis* è disattivata perché non convive con l'analisi da CI.
 - Senza il secret, ogni controllo viene saltato con un warning.
 
@@ -25,13 +25,7 @@ Prima analisi: 17 dicembre 2026.
 
 **Snyk:** 117 vulnerabilità (29 Critical, 88 High), quasi tutte nelle dipendenze portate da Spring Boot 3.2.5: Tomcat embed (28), Netty, Spring Web/MVC, Jackson, Thymeleaf. Dependabot non le vedeva: segnalava solo le dipendenze fissate a mano. La 3.5, ultima linea 3.x, non riceve patch pubbliche da giugno 2026: abbiamo quindi rimosso 7 dipendenze mai usate (fra cui Thymeleaf e nekohtml, che portava xerces 2.11), portato firebase-admin a 9.12.0 e aggiornato a **Spring Boot 4.1.3** (Spring 7, Hibernate 7, Tomcat 11, Jackson 3 con `use-jackson2-defaults` per non cambiare il JSON dell'app). 424 test e PIT invariati.
 
-Dopo l'aggiornamento Snyk segnalava **5 vulnerabilità High, nessuna con una versione corretta**. Due venivano da Cloud Storage, modulo di Firebase non usato (`jackson-databind` 2, `conscrypt`): escluso. Le altre 3 sono accettate nella policy `.snyk`, con motivo e scadenza a 90 giorni:
-
-| Dipendenza | Motivo |
-| :--- | :--- |
-| `jackson-databind` 3.1.8 (Spring Boot) | corpi delle richieste limitati da Tomcat |
-| `guava` 33.6.0 (firebase-admin) | Guava non usata dal codice |
-| `jaxb-core` 4.0.9, XXE (Hibernate) | nessun file di mapping XML |
+Dopo l'aggiornamento Snyk segnalava **5 vulnerabilità High**. Due venivano da Cloud Storage, modulo di Firebase non usato (`jackson-databind` 2, `conscrypt`): escluso. Le altre 3 avevano già una versione corretta, non ancora adottata da Spring Boot 4.1.3 o da firebase-admin: la fissiamo nel `pom.xml` (`jackson-databind` 3.1.10, `jaxb-core` 4.0.10, `guava` 33.7.2-jre), senza eccezioni nella policy di Snyk. Test e copertura invariati.
 
 **SonarQube Cloud:** 23 vulnerabilità e 2 bug, corretti così:
 
@@ -62,6 +56,6 @@ I 18 code smell erano iniezioni su campo (`@Autowired`): ora campi `final` e cos
 
 - **I rilievi "Minor" possono nascondere i più gravi:** una Log Injection era in realtà una fuga di password, un "usa un DTO" una sovrascrittura di dati altrui.
 - **Strumenti diversi vedono cose diverse:** Dependabot 9 avvisi, Snyk 117; Sonar trova anche problemi nei workflow.
-- **Ridurre prima di accettare:** togliendo dipendenze inutili le vulnerabilità sono scese da 117 a 3; solo quelle senza correzione sono accettate, con scadenza.
+- **Ridurre e aggiornare prima di accettare:** togliendo dipendenze inutili le vulnerabilità sono scese da 117 a 5; le ultime sembravano senza correzione, ma bastava fissare a mano la versione corretta, non ancora adottata dal framework.
 - **Le guide invecchiano come le dipendenze:** anche le action vanno fissate e aggiornate.
 - **Riusare la build:** Sonar dopo `verify` mostra la copertura della build verificata, senza costi in più.
