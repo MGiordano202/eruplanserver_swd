@@ -14,10 +14,14 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     name: Run Unit Tests
+    env:
+      SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}   # read by sonar-maven-plugin
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # SonarQube Cloud needs the full history (blame, new code)
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -73,3 +77,107 @@ jobs:
           files: ./target/surefire-reports/TEST-*.xml
           report_type: test_results
           fail_ci_if_error: false
+
+      # ---- Code quality (lab 8): SonarQube Cloud ----
+      # Reuses the classes and the JaCoCo report of "verify" above; the Quality Gate
+      # result is read on sonarcloud.io. Project and organization keys are in pom.xml.
+      - name: SonarQube Cloud analysis
+        if: env.SONAR_TOKEN != ''
+        run: ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+
+      - name: SonarQube Cloud skipped
+        if: env.SONAR_TOKEN == ''
+        run: |
+          echo "::warning::SONARQUBE_TOKEN not set: SonarQube Cloud analysis skipped"
+
+  # ---- Security checks (lab 7): they run only after the tests pass ----
+
+  # CodeQL code scanning + quality gate (reusable workflow codeql-analysis.yml)
+  codeql:
+    needs: test
+    name: Security - CodeQL
+    uses: ./.github/workflows/codeql-analysis.yml
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+  # Fails if there are open Dependabot alerts with severity High or Critical.
+  # The automatic GITHUB_TOKEN cannot read Dependabot alerts, so this needs the
+  # secret DEPENDABOT_ALERTS_TOKEN (fine-grained token, "Dependabot alerts: read").
+  # Without the secret the check is skipped with a warning (manual check from the Security tab).
+  dependabot-alerts:
+    needs: test
+    runs-on: ubuntu-24.04
+    name: Security - Dependabot alerts
+    steps:
+      - name: Check for open High/Critical Dependabot alerts
+        env:
+          GH_TOKEN: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::DEPENDABOT_ALERTS_TOKEN not set: check Dependabot alerts manually in Security > Dependabot"
+            exit 0
+          fi
+          ALERTS=$(gh api --paginate \
+            "repos/${{ github.repository }}/dependabot/alerts?state=open&severity=critical,high&per_page=100" \
+            --jq '.[].number' | wc -l)
+          echo "Open High/Critical Dependabot alerts: $ALERTS"
+          if [ "$ALERTS" -gt 0 ]; then
+            echo "::error::$ALERTS open High/Critical Dependabot alerts (see Security > Dependabot)"
+            exit 1
+          fi
+
+  # ---- Secret scanning and vulnerability management (lab 8) ----
+  # Without the secret the check is skipped with a warning, like dependabot-alerts.
+
+  # GitGuardian: scans the commits of the push / pull request for hardcoded secrets
+  gitguardian:
+    needs: test
+    runs-on: ubuntu-24.04
+    name: Security - GitGuardian
+    env:
+      GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
+    steps:
+      - name: Checkout code
+        if: env.GITGUARDIAN_API_KEY != ''
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # ggshield scans every commit of the push / PR
+
+      - name: GitGuardian secret scanning
+        if: env.GITGUARDIAN_API_KEY != ''
+        uses: GitGuardian/ggshield/actions/secret@v1.57.0
+        env:
+          GITHUB_PUSH_BEFORE_SHA: ${{ github.event.before }}
+          GITHUB_PUSH_BASE_SHA: ${{ github.event.base }}
+          GITHUB_PULL_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GITHUB_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+
+      - name: GitGuardian skipped
+        if: env.GITGUARDIAN_API_KEY == ''
+        run: |
+          echo "::warning::GITGUARDIAN_API_KEY not set: secret scanning with ggshield skipped"
+
+  # Snyk: fails if a Maven dependency (direct or transitive) has a High/Critical vulnerability
+  snyk:
+    needs: test
+    runs-on: ubuntu-24.04
+    name: Security - Snyk
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    steps:
+      - name: Checkout code
+        if: env.SNYK_TOKEN != ''
+        uses: actions/checkout@v5
+
+      - name: Snyk vulnerability scan
+        if: env.SNYK_TOKEN != ''
+        uses: snyk/actions/maven-3-jdk-21@v1   # Maven image with JDK 21, like the project
+        with:
+          args: --severity-threshold=high
+
+      - name: Snyk skipped
+        if: env.SNYK_TOKEN == ''
+        run: |
+          echo "::warning::SNYK_TOKEN not set: Snyk vulnerability scan skipped"

@@ -1,0 +1,15 @@
+version: 2
+
+updates:
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+    # "reviewers" is no longer supported by Dependabot:
+    # reviewers come from .github/CODEOWNERS (rule on /pom.xml)
+    assignees:
+      - "Claudio-Palma"
+    commit-message:
+      prefix: "deps:"
+      include: "scope"
