@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     name: Run Unit Tests
     env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}   # read by sonar-maven-plugin
 
     steps:
       - name: Checkout code
@@ -88,7 +88,7 @@ jobs:
       - name: SonarQube Cloud skipped
         if: env.SONAR_TOKEN == ''
         run: |
-          echo "::warning::SONAR_TOKEN not set: SonarQube Cloud analysis skipped"
+          echo "::warning::SONARQUBE_TOKEN not set: SonarQube Cloud analysis skipped"
 
   # ---- Security checks (lab 7): they run only after the tests pass ----
 
