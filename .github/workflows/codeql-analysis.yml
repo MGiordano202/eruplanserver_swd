@@ -26,6 +26,16 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      # The Maven Wrapper downloads Maven from Maven Central: retry on transient network errors
+      - name: Download Maven (with retries)
+        run: |
+          for i in 1 2 3; do
+            ./mvnw -B -v > /dev/null && exit 0
+            echo "::warning::Maven download failed (attempt $i), retrying"
+            sleep 15
+          done
+          exit 1
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:

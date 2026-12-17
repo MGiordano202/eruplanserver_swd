@@ -32,6 +32,16 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      # The Maven Wrapper downloads Maven from Maven Central: retry on transient network errors
+      - name: Download Maven (with retries)
+        run: |
+          for i in 1 2 3; do
+            ./mvnw -B -v > /dev/null && exit 0
+            echo "::warning::Maven download failed (attempt $i), retrying"
+            sleep 15
+          done
+          exit 1
+
       # Fails if the mutation score or the line coverage is below 80% (thresholds in pom.xml)
       - name: Run mutation tests with quality gates
         run: ./mvnw -B test-compile org.pitest:pitest-maven:mutationCoverage

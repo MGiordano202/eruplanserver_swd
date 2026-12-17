@@ -34,6 +34,16 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      # The Maven Wrapper downloads Maven from Maven Central: retry on transient network errors
+      - name: Download Maven (with retries)
+        run: |
+          for i in 1 2 3; do
+            ./mvnw -B -v > /dev/null && exit 0
+            echo "::warning::Maven download failed (attempt $i), retrying"
+            sleep 15
+          done
+          exit 1
+
       # Compiles, runs the tests, writes the JaCoCo report (phase test)
       # and enforces the JaCoCo quality gates (phase verify)
       - name: Run tests with coverage quality gates
