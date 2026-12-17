@@ -13,3 +13,11 @@ updates:
     commit-message:
       prefix: "deps:"
       include: "scope"
+
+  # Keeps the SHA-pinned GitHub Actions of the workflows up to date
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci:"

@@ -6,14 +6,18 @@ on:
   pull_request:
     branches: [ main ]
 
+# Third-party actions are pinned to a full commit SHA (tag in the comment):
+# a moved or compromised tag cannot change what runs. Dependabot updates them.
 permissions:
   contents: read
-  checks: write   # dorny/test-reporter publishes the test results as a check run
 
 jobs:
   test:
     runs-on: ubuntu-24.04
     name: Run Unit Tests
+    permissions:
+      contents: read
+      checks: write   # dorny/test-reporter publishes the test results as a check run
     env:
       SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}   # read by sonar-maven-plugin
 
@@ -51,7 +55,7 @@ jobs:
           path: target/site/jacoco/
 
       - name: Publish test report
-        uses: dorny/test-reporter@v2
+        uses: dorny/test-reporter@df6247429542221bc30d46a036ee47af1102c451 # v2
         if: success() || failure()
         with:
           name: Maven Test Results
@@ -60,7 +64,7 @@ jobs:
           fail-on-error: false
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
         if: success() || failure()
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -70,7 +74,7 @@ jobs:
           fail_ci_if_error: false
 
       - name: Upload test results to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
         if: ${{ !cancelled() }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -147,7 +151,7 @@ jobs:
 
       - name: GitGuardian secret scanning
         if: env.GITGUARDIAN_API_KEY != ''
-        uses: GitGuardian/ggshield/actions/secret@v1.57.0
+        uses: GitGuardian/ggshield/actions/secret@aa9a0c3487fd1dc4f883543bddc4da1bc064ac2b # v1.57.0
         env:
           GITHUB_PUSH_BEFORE_SHA: ${{ github.event.before }}
           GITHUB_PUSH_BASE_SHA: ${{ github.event.base }}
@@ -173,7 +177,7 @@ jobs:
 
       - name: Snyk vulnerability scan
         if: env.SNYK_TOKEN != ''
-        uses: snyk/actions/maven-3-jdk-21@v1   # Maven image with JDK 21, like the project
+        uses: snyk/actions/maven-3-jdk-21@9adf32b1121593767fc3c057af55b55db032dc04 # v1 (Maven image with JDK 21, like the project)
         with:
           args: --severity-threshold=high
 
