@@ -37,7 +37,8 @@ public class OPCControl {
             throws GUWException {
 
         JSONParser parser = new JSONParser();
-        logger.info("POST /gestoreUtentiWeb/login called - body: {}", body);
+        // Il body non va nei log: contiene la password in chiaro
+        logger.info("POST /gestoreUtentiWeb/login called");
 
         try {
             JSONObject json = (JSONObject) parser.parse(body);

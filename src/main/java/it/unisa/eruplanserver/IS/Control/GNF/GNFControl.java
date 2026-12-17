@@ -54,7 +54,8 @@ public class GNFControl {
     // RF-GNF.01: Invita utente
     @PostMapping("/invita")
     public ResponseEntity<String> invitaUtente(@RequestParam String cfInvitato, HttpServletRequest request) {
-        logger.info("POST /gestoreNucleo/invita called - cfInvitato: {} - sessionId: {}", cfInvitato, (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
+        // CR/LF rimossi: un valore del client non deve poter falsificare righe di log
+        logger.info("POST /gestoreNucleo/invita called - cfInvitato: {} - sessionId: {}", cfInvitato.replaceAll("[\r\n]", "_"), (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
         String cfAdmin = (String) request.getSession().getAttribute("codiceFiscale");
         if (cfAdmin == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login richiesto");
 
@@ -92,7 +93,7 @@ public class GNFControl {
     // RF-GNF.03: Aggiungi Membro Manuale
     @PostMapping("/aggiungiMembro")
     public ResponseEntity<String> aggiungiMembro(@RequestBody MembroEntity membro, HttpServletRequest request) {
-        logger.info("POST /gestoreNucleo/aggiungiMembro called - membro: {} - sessionId: {}", membro, (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
+        logger.info("POST /gestoreNucleo/aggiungiMembro called - sessionId: {}", (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
         String cfAdmin = (String) request.getSession().getAttribute("codiceFiscale");
         if (cfAdmin == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login richiesto");
 
@@ -132,7 +133,7 @@ public class GNFControl {
     // RF-GNF.09: Aggiungi Appoggio
     @PostMapping("/appoggi/aggiungi")
     public ResponseEntity<String> aggiungiAppoggio(@RequestBody AppoggioEntity appoggio, HttpServletRequest request) {
-        logger.info("POST /gestoreNucleo/appoggi/aggiungi called - appoggio: {} - sessionId: {}", appoggio, (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
+        logger.info("POST /gestoreNucleo/appoggi/aggiungi called - sessionId: {}", (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
         String cfAdmin = (String) request.getSession().getAttribute("codiceFiscale");
         if (cfAdmin == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login richiesto");
 
@@ -194,7 +195,7 @@ public class GNFControl {
     //RF-GNF.08: Creazione del nucleo familiare
     @PostMapping("/crea")
     public ResponseEntity<?> creaNucleoFamiliare(@RequestBody CreazioneNucleoRequest request, HttpServletRequest httpRequest) {
-        logger.info("POST /gestoreNucleo/crea called - request: {} - sessionId: {}", request, (httpRequest.getSession(false) != null) ? httpRequest.getSession(false).getId() : "no-session");
+        logger.info("POST /gestoreNucleo/crea called - sessionId: {}", (httpRequest.getSession(false) != null) ? httpRequest.getSession(false).getId() : "no-session");
         String cfUtente = (String) httpRequest.getSession().getAttribute("codiceFiscale");
         if(cfUtente==null){
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login richiesto");
@@ -216,7 +217,7 @@ public class GNFControl {
     // RF-GNF.23: Modifica residenza del nucleo
     @PostMapping("/residenza/modifica")
     public ResponseEntity<String> modificaResidenza(@RequestBody ResidenzaEntity residenza, HttpServletRequest request) {
-        logger.info("POST /gestoreNucleo/residenza/modifica called - residenza: {} - sessionId: {}", residenza, (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
+        logger.info("POST /gestoreNucleo/residenza/modifica called - sessionId: {}", (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
         String cfAdmin = (String) request.getSession().getAttribute("codiceFiscale");
         if (cfAdmin == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login richiesto");
 

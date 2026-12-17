@@ -40,7 +40,8 @@ public class URControl {
             throws IOException, GUMException, InvalidURDataException {
 
         JSONParser parser = new JSONParser();
-        logger.info("POST /gestoreUtentiMobile/registra called - body: {}", body);
+        // Il body non va nei log: contiene la password in chiaro
+        logger.info("POST /gestoreUtentiMobile/registra called");
 
         try {
             JSONObject json = (JSONObject) parser.parse(body);
@@ -95,7 +96,7 @@ public class URControl {
         } catch (NoSuchAlgorithmException e) {
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Errore tecnico del server");
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Errore imprevisto durante la registrazione", e);
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Errore interno: " + e.getMessage());
         }
     }
@@ -107,7 +108,8 @@ public class URControl {
             throws GUMException {
 
         JSONParser parser = new JSONParser();
-        logger.info("POST /gestoreUtentiMobile/login called - body: {}", body);
+        // Il body non va nei log: contiene la password in chiaro
+        logger.info("POST /gestoreUtentiMobile/login called");
 
         try {
             JSONObject json = (JSONObject) parser.parse(body);

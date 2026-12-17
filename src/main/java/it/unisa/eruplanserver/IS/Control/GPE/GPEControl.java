@@ -34,7 +34,7 @@ public class GPEControl {
      */
     @PostMapping("/genera")
     public void generaPiano(@RequestBody String body, HttpServletRequest request, HttpServletResponse response) throws IOException {
-        logger.info("POST /gestorePiani/genera called - body: {} - sessionId: {}", body, (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
+        logger.info("POST /gestorePiani/genera called - body length: {} - sessionId: {}", body.length(), (request.getSession(false) != null) ? request.getSession(false).getId() : "no-session");
         JSONParser parser = new JSONParser();
         try {
             // Verifica sessione operatore (GUW)

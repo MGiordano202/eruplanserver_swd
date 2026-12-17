@@ -3,10 +3,14 @@ package it.unisa.eruplanserver.IS.Service.GPE;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.Message;
 import com.google.firebase.messaging.Notification;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class FirebaseService {
+
+    private static final Logger logger = LoggerFactory.getLogger(FirebaseService.class);
 
     /**
      * Invia una notifica push a tutti i dispositivi iscritti a un determinato topic.
@@ -30,11 +34,11 @@ public class FirebaseService {
 
             // Invio effettivo
             String response = FirebaseMessaging.getInstance().send(message);
-            System.out.println("Notifica inviata con successo: " + response);
+            logger.info("Notifica inviata con successo: {}", response);
             return response;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Errore nell'invio della notifica push", e);
             return "Errore nell'invio: " + e.getMessage();
         }
     }
