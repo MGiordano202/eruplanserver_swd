@@ -1,0 +1,31 @@
+# Snyk policy (lab 8): High vulnerabilities with no fixed version available,
+# accepted after a risk assessment (see Security_and_Quality.md).
+# Every ignore expires after 90 days: Snyk reports it again, so the risk is
+# re-evaluated and the dependency is upgraded as soon as a fix is released.
+version: v1.25.0
+ignore:
+  SNYK-JAVA-TOOLSJACKSONCORE-24426172:
+    - '*':
+        reason: >-
+          jackson-databind 3.1.8 (managed by Spring Boot 4.1.3), no fixed version yet.
+          Request bodies are bounded by the Tomcat size limits; upgrade with the
+          next Spring Boot patch that ships a fixed Jackson.
+        expires: 2027-03-17T00:00:00.000Z
+        created: 2026-12-17T00:00:00.000Z
+  SNYK-JAVA-COMGOOGLEGUAVA-20825054:
+    - '*':
+        reason: >-
+          guava 33.6.0-jre (via firebase-admin 9.12.0), no fixed version yet.
+          The application code does not use Guava directly; upgrade with the
+          next firebase-admin release.
+        expires: 2027-03-17T00:00:00.000Z
+        created: 2026-12-17T00:00:00.000Z
+  SNYK-JAVA-ORGGLASSFISHJAXB-20883142:
+    - '*':
+        reason: >-
+          jaxb-core 4.0.9 XXE (via Hibernate 7.4), no fixed version yet.
+          Hibernate parses only XML mapping files bundled with the application,
+          and the project has none; no untrusted XML is parsed.
+        expires: 2027-03-17T00:00:00.000Z
+        created: 2026-12-17T00:00:00.000Z
+patch: {}
