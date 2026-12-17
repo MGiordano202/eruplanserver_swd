@@ -89,7 +89,7 @@ After every successful CI run on `main`, the `.github/workflows/docker-build.yml
 
 ## 🛠 Built With
 - [Java 21](https://www.oracle.com/java/) - Core language.
-- [Spring Boot 3.2.5](https://spring.io/projects/spring-boot) - Backend framework.
+- [Spring Boot 4.1.3](https://spring.io/projects/spring-boot) - Backend framework.
 - [Maven](https://maven.apache.org/) - Build tool.
 - [MySQL](https://www.mysql.com/) - Local Database.
 - [SQL Server](https://www.microsoft.com/sql-server) - Azure Database.

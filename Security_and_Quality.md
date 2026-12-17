@@ -23,7 +23,7 @@ Prima analisi: 17 dicembre 2026.
 
 **GitGuardian:** nessun segreto nei commit analizzati.
 
-**Snyk:** 117 vulnerabilità (29 Critical, 88 High), quasi tutte nelle dipendenze portate da Spring Boot 3.2.5: Tomcat embed (28), Netty, Spring Web/MVC, Jackson, Thymeleaf. Dependabot non le vedeva: segnalava solo le dipendenze fissate a mano. La correzione è l'aggiornamento di Spring Boot (3.5.x, con logback 1.5 e firebase-admin 9.12), la prossima attività; fino ad allora il job Snyk resta rosso.
+**Snyk:** 117 vulnerabilità (29 Critical, 88 High), quasi tutte nelle dipendenze portate da Spring Boot 3.2.5: Tomcat embed (28), Netty, Spring Web/MVC, Jackson, Thymeleaf. Dependabot non le vedeva: segnalava solo le dipendenze fissate a mano. La 3.5, ultima linea 3.x, non riceve patch pubbliche da giugno 2026: abbiamo quindi rimosso 7 dipendenze mai usate (fra cui Thymeleaf e nekohtml, che portava xerces 2.11), portato firebase-admin a 9.12.0 e aggiornato a **Spring Boot 4.1.3** (Spring 7, Hibernate 7, Tomcat 11, Jackson 3 con `use-jackson2-defaults` per non cambiare il JSON dell'app). 424 test e PIT invariati.
 
 **SonarQube Cloud:** 23 vulnerabilità e 2 bug, corretti così:
 
