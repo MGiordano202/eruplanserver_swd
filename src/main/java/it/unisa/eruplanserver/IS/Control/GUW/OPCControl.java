@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,10 +22,10 @@ import java.security.NoSuchAlgorithmException;
 
 @Controller
 @RequestMapping("/gestoreUtentiWeb")
+@RequiredArgsConstructor
 public class OPCControl {
 
-    @Autowired
-    private OPCService opcService;
+    private final OPCService opcService;
 
     private static final Logger logger = LoggerFactory.getLogger(OPCControl.class);
 

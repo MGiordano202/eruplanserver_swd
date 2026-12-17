@@ -2,14 +2,14 @@ package it.unisa.eruplanserver.IS.Service.GE;
 
 import it.unisa.eruplanserver.IS.Entity.GUM.UREntity;
 import it.unisa.eruplanserver.IS.Repository.GE.GestioneEvacuazione;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class GEService {
 
-    @Autowired
-    private GestioneEvacuazione geRepository;
+    private final GestioneEvacuazione geRepository;
 
     public String segnalaSalvo(String cf) throws Exception {
 

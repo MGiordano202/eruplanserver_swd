@@ -6,16 +6,16 @@ import it.unisa.eruplanserver.IS.Repository.GUM.URRepository;
 import it.unisa.eruplanserver.IS.Utility.Utility;
 import it.unisa.eruplanserver.IS.Utility.Validator;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.security.NoSuchAlgorithmException;
 
 @Service
+@RequiredArgsConstructor
 public class URServiceImpl implements URService {
 
-    @Autowired
-    private URRepository urRepository;
+    private final URRepository urRepository;
 
     @Override
     @Transactional

@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,10 +19,10 @@ import java.io.IOException;
 
 @RestController
 @RequestMapping("/gestorePiani")
+@RequiredArgsConstructor
 public class GPEControl {
 
-    @Autowired
-    private GPEService gpeService;
+    private final GPEService gpeService;
 
     private static final Logger logger = LoggerFactory.getLogger(GPEControl.class);
 

@@ -7,18 +7,17 @@ import it.unisa.eruplanserver.IS.Exception.GPE.GPEException;
 import it.unisa.eruplanserver.IS.Repository.GPE.GPERepository;
 import it.unisa.eruplanserver.IS.Utility.Validator;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 
 @Service
+@RequiredArgsConstructor
 public class GPEServiceImpl implements GPEService {
 
-    @Autowired
-    private GPERepository gpeRepository;
+    private final GPERepository gpeRepository;
 
-    @Autowired
-    private FirebaseService firebaseService;
+    private final FirebaseService firebaseService;
     // Qui inietteremo il Service/Repository GNF per recuperare i nuclei
 
     @Override

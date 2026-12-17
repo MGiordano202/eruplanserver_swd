@@ -6,16 +6,16 @@ import it.unisa.eruplanserver.IS.Repository.GUW.OPCRepository;
 import it.unisa.eruplanserver.IS.Utility.Utility;
 import it.unisa.eruplanserver.IS.Utility.Validator;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.security.NoSuchAlgorithmException;
 
 @Service
+@RequiredArgsConstructor
 public class OPCServiceImpl implements OPCService {
 
-    @Autowired
-    private OPCRepository opcRepository;
+    private final OPCRepository opcRepository;
 
     @Override
     @Transactional

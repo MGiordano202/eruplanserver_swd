@@ -8,7 +8,7 @@ import it.unisa.eruplanserver.IS.Entity.GNF.CreazioneNucleoRequest;
 import it.unisa.eruplanserver.IS.Entity.GNF.RichiestaAccessoEntity;
 import it.unisa.eruplanserver.IS.Service.GNF.GNFServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,10 +22,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/gestoreNucleo") // URL Base confermato dal team
+@RequiredArgsConstructor
 public class GNFControl {
 
-    @Autowired
-    private GNFServiceImpl gnfService;
+    private final GNFServiceImpl gnfService;
 
     private static final Logger logger = LoggerFactory.getLogger(GNFControl.class);
 

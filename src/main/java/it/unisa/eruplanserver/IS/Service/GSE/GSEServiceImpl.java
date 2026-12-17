@@ -5,19 +5,18 @@ import it.unisa.eruplanserver.IS.Entity.GSE.EruzioneVulcanicaEntity;
 import it.unisa.eruplanserver.IS.Exception.GSE.GSEException;
 import it.unisa.eruplanserver.IS.Repository.GSE.EruzioniRepository;
 import it.unisa.eruplanserver.IS.Repository.GSE.GSERepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class GSEServiceImpl implements GSEService {
 
-    @Autowired
-    private GSERepository partecipazioneRepository;
+    private final GSERepository partecipazioneRepository;
 
-    @Autowired
-    private EruzioniRepository eruzioniRepository;
+    private final EruzioniRepository eruzioniRepository;
 
     @Override
     public List<GestioneStoricoEvacuazioniEntity> getPartecipantiPiano(Long idPiano) throws GSEException {

@@ -5,7 +5,7 @@ import it.unisa.eruplanserver.IS.Entity.GSE.GestioneStoricoEvacuazioniEntity;
 import it.unisa.eruplanserver.IS.Exception.GSE.GSEException;
 import it.unisa.eruplanserver.IS.Service.GSE.GSEService;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,10 +16,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/gestoreStorico")
+@RequiredArgsConstructor
 public class GSEControl {
 
-    @Autowired
-    private GSEService gseService;
+    private final GSEService gseService;
 
     private static final Logger logger = LoggerFactory.getLogger(GSEControl.class);
 
