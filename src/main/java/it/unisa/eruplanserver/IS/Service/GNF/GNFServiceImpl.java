@@ -73,6 +73,7 @@ public class GNFServiceImpl implements GNFService {
     }
 
     // RF-GNF.03: Aggiungi membro manuale
+    @Override
     public void aggiungiMembroManuale(String cfAdmin, MembroEntity membro) throws Exception {
 
         // =================================================================
