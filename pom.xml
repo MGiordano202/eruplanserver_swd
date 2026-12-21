@@ -49,6 +49,13 @@
                 <artifactId>guava</artifactId>
                 <version>33.8.0-jre</version>
             </dependency>
+            <!-- commons-codec arriva da firebase-admin 9.12.0 (google-api-client, 1.22.1): Snyk segnala
+                 una vulnerabilità High corretta nella 1.23.0, che firebase-admin non usa ancora -->
+            <dependency>
+                <groupId>commons-codec</groupId>
+                <artifactId>commons-codec</artifactId>
+                <version>1.23.0</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
