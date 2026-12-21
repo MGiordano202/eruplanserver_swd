@@ -50,6 +50,7 @@ public class GNFServiceImpl implements GNFService {
     }
 
     // RF-GNF.02: Accetta richiesta
+    @Override
     @Transactional
     public void accettaInvito(Long idRichiesta, String cfUtente) throws Exception {
         RichiestaAccessoEntity richiesta = richiestaRepository.findById(idRichiesta)
