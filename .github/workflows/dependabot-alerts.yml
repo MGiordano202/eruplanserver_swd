@@ -1,0 +1,43 @@
+name: Dependabot alerts
+
+# Fails if there are open Dependabot alerts with severity High or Critical.
+# Called by ci.yml (job "dependabot-alerts", after the tests) and runnable by hand
+# from the Actions tab (workflow_dispatch).
+# The automatic GITHUB_TOKEN cannot read Dependabot alerts, so this needs the
+# secret DEPENDABOT_ALERTS_TOKEN (fine-grained token, "Dependabot alerts: read").
+# Without the secret the check is skipped with a warning (manual check from the
+# Security tab): this happens on Dependabot PRs, which do not receive Actions secrets.
+on:
+  workflow_call:
+    secrets:
+      DEPENDABOT_ALERTS_TOKEN:
+        required: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check alerts
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check for open High/Critical Dependabot alerts
+        # Explicit "shell: bash" adds -o pipefail: if gh api fails (e.g. invalid token),
+        # the step fails instead of counting 0 alerts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::DEPENDABOT_ALERTS_TOKEN not set: check Dependabot alerts manually in Security > Dependabot"
+            exit 0
+          fi
+          ALERTS=$(gh api --paginate \
+            "repos/${{ github.repository }}/dependabot/alerts?state=open&severity=critical,high&per_page=100" \
+            --jq '.[].number' | wc -l)
+          echo "Open High/Critical Dependabot alerts: $ALERTS"
+          if [ "$ALERTS" -gt 0 ]; then
+            echo "::error::$ALERTS open High/Critical Dependabot alerts (see Security > Dependabot)"
+            exit 1
+          fi
