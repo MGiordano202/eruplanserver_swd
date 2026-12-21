@@ -24,6 +24,7 @@ public class GNFServiceImpl implements GNFService {
     private final ResidenzaRepository residenzaRepository; // repository per Residenza
 
     // RF-GNF.01: Invita una persona
+    @Override
     public void invitaUtente(String cfAdmin, String cfInvitato) throws Exception {
         UREntity admin = urRepository.findByCodiceFiscale(cfAdmin);
         UREntity invitato = urRepository.findByCodiceFiscale(cfInvitato);
@@ -49,6 +50,7 @@ public class GNFServiceImpl implements GNFService {
     }
 
     // RF-GNF.02: Accetta richiesta
+    @Override
     @Transactional
     public void accettaInvito(Long idRichiesta, String cfUtente) throws Exception {
         RichiestaAccessoEntity richiesta = richiestaRepository.findById(idRichiesta)
@@ -71,6 +73,7 @@ public class GNFServiceImpl implements GNFService {
     }
 
     // RF-GNF.03: Aggiungi membro manuale
+    @Override
     public void aggiungiMembroManuale(String cfAdmin, MembroEntity membro) throws Exception {
 
         // =================================================================
@@ -136,6 +139,7 @@ public class GNFServiceImpl implements GNFService {
     }
 
     // RF-GNF.04: Abbandona nucleo
+    @Override
     public void abbandonaNucleo(String cfUtente) throws Exception {
         UREntity utente = urRepository.findByCodiceFiscale(cfUtente);
 
@@ -148,6 +152,7 @@ public class GNFServiceImpl implements GNFService {
     }
 
     // RF-GNF.06: Visualizza lista richieste
+    @Override
     public List<RichiestaAccessoEntity> getRichiestePendenti(String cfUtente) {
         UREntity utente = urRepository.findByCodiceFiscale(cfUtente);
         return richiestaRepository.findByUtenteInvitatoIdAndStato(utente.getId(), "PENDING");
