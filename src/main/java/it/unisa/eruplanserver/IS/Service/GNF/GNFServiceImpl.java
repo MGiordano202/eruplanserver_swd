@@ -24,6 +24,7 @@ public class GNFServiceImpl implements GNFService {
     private final ResidenzaRepository residenzaRepository; // repository per Residenza
 
     // RF-GNF.01: Invita una persona
+    @Override
     public void invitaUtente(String cfAdmin, String cfInvitato) throws Exception {
         UREntity admin = urRepository.findByCodiceFiscale(cfAdmin);
         UREntity invitato = urRepository.findByCodiceFiscale(cfInvitato);
