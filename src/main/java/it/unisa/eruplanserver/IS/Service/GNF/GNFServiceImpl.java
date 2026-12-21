@@ -139,6 +139,7 @@ public class GNFServiceImpl implements GNFService {
     }
 
     // RF-GNF.04: Abbandona nucleo
+    @Override
     public void abbandonaNucleo(String cfUtente) throws Exception {
         UREntity utente = urRepository.findByCodiceFiscale(cfUtente);
 
