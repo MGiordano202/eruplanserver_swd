@@ -152,6 +152,7 @@ public class GNFServiceImpl implements GNFService {
     }
 
     // RF-GNF.06: Visualizza lista richieste
+    @Override
     public List<RichiestaAccessoEntity> getRichiestePendenti(String cfUtente) {
         UREntity utente = urRepository.findByCodiceFiscale(cfUtente);
         return richiestaRepository.findByUtenteInvitatoIdAndStato(utente.getId(), "PENDING");
