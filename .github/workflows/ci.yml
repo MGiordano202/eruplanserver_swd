@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 0   # SonarQube Cloud needs the full history (blame, new code)
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '21'
           distribution: 'temurin'
