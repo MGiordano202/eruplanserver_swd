@@ -36,7 +36,7 @@ public class URControl {
 
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd-MM-yyyy");
     @RequestMapping(value = "/registra", method = RequestMethod.POST)
-    public void registra(@RequestBody String body, HttpServletRequest request, HttpServletResponse response)
+    public void registra(@RequestBody String body, HttpServletResponse response)
             throws IOException, GUMException, InvalidURDataException {
 
         JSONParser parser = new JSONParser();
