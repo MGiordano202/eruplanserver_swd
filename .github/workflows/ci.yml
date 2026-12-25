@@ -65,7 +65,7 @@ jobs:
           path: target/site/jacoco/
 
       - name: Publish test report
-        uses: dorny/test-reporter@df6247429542221bc30d46a036ee47af1102c451 # v2
+        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
         if: success() || failure()
         with:
           name: Maven Test Results
