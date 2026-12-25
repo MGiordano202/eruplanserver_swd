@@ -23,7 +23,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0   # SonarQube Cloud needs the full history (blame, new code)
 
@@ -139,7 +139,7 @@ jobs:
     steps:
       - name: Checkout code
         if: env.GITGUARDIAN_API_KEY != ''
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0   # ggshield scans every commit of the push / PR
 
@@ -167,7 +167,7 @@ jobs:
     steps:
       - name: Checkout code
         if: env.SNYK_TOKEN != ''
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Snyk vulnerability scan
         if: env.SNYK_TOKEN != ''
