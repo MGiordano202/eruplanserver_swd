@@ -33,7 +33,7 @@ jobs:
     steps:
       # Build exactly the commit that CI tested, not whatever is on main now
       - name: Checkout tested commit
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
